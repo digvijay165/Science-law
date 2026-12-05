@@ -1,0 +1,23 @@
+# Secrets – never commit
+.env
+.env.*
+!.env.example
+
+# Local data: database, encrypted uploads, backups, built binaries
+backend/data/
+backend/demo-files/
+*.db
+*.db-wal
+*.db-shm
+*.exe
+
+# Frontend build output and dependencies
+node_modules/
+frontend/dist/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+coverage.out

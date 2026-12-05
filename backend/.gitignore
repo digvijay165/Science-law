@@ -1,0 +1,10 @@
+.env
+data/
+*.db
+*.db-wal
+*.db-shm
+/legalease-api*
+/seed*
+!cmd/seed/
+coverage.out
+demo-files/

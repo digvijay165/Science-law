@@ -1,0 +1,227 @@
+{
+  "_note": "STARTER DATA. Every record is loaded as 'unverified'. Before the exhibition, a team member must open each sourceUrl, confirm fees, documents and eligibility, then call POST /api/v1/admin/schemes/{id}/verify or /admin/certificates/{id}/verify. Fields left blank or 'Check at e-Mitra' were deliberately not guessed.",
+  "states": [
+    { "code": "RJ", "nameEn": "Rajasthan", "nameHi": "राजस्थान", "isActive": true }
+  ],
+  "districts": [
+    { "stateCode": "RJ", "nameEn": "Ajmer", "nameHi": "अजमेर" },
+    { "stateCode": "RJ", "nameEn": "Alwar", "nameHi": "अलवर" },
+    { "stateCode": "RJ", "nameEn": "Bharatpur", "nameHi": "भरतपुर" },
+    { "stateCode": "RJ", "nameEn": "Bikaner", "nameHi": "बीकानेर" },
+    { "stateCode": "RJ", "nameEn": "Jaipur", "nameHi": "जयपुर" },
+    { "stateCode": "RJ", "nameEn": "Jodhpur", "nameHi": "जोधपुर" },
+    { "stateCode": "RJ", "nameEn": "Kota", "nameHi": "कोटा" },
+    { "stateCode": "RJ", "nameEn": "Sikar", "nameHi": "सीकर" },
+    { "stateCode": "RJ", "nameEn": "Udaipur", "nameHi": "उदयपुर" }
+  ],
+  "certificates": [
+    {
+      "stateCode": "RJ",
+      "slug": "income-certificate",
+      "nameEn": "Income Certificate",
+      "nameHi": "आय प्रमाण पत्र",
+      "descriptionEn": "Official proof of a family's annual income, needed for scholarships, fee concessions and many welfare schemes.",
+      "descriptionHi": "परिवार की वार्षिक आय का आधिकारिक प्रमाण, छात्रवृत्ति, शुल्क छूट और कई कल्याण योजनाओं के लिए आवश्यक।",
+      "issuingAuthorityEn": "Tehsildar / competent revenue officer (confirm on portal)",
+      "issuingAuthorityHi": "तहसीलदार / सक्षम राजस्व अधिकारी (पोर्टल पर पुष्टि करें)",
+      "feeEn": "Check at e-Mitra",
+      "feeHi": "ई-मित्र पर जांचें",
+      "processingTimeEn": "Check at e-Mitra",
+      "processingTimeHi": "ई-मित्र पर जांचें",
+      "officialUrl": "https://emitra.rajasthan.gov.in",
+      "sourceUrl": "https://emitra.rajasthan.gov.in",
+      "docs": [
+        { "nameEn": "Jan Aadhaar card", "nameHi": "जन आधार कार्ड", "mandatory": true },
+        { "nameEn": "Self-declaration of income", "nameHi": "आय का स्व-घोषणा पत्र", "mandatory": true },
+        { "nameEn": "Proof of income (salary slip, land records etc.)", "nameHi": "आय का प्रमाण (वेतन पर्ची, भूमि रिकॉर्ड आदि)", "mandatory": false }
+      ],
+      "stepsList": [
+        { "textEn": "Log in to SSO Rajasthan (sso.rajasthan.gov.in) or visit your nearest e-Mitra kiosk.", "textHi": "SSO राजस्थान (sso.rajasthan.gov.in) पर लॉग इन करें या नज़दीकी ई-मित्र केंद्र जाएं।" },
+        { "textEn": "Choose the income certificate service and fill in the form.", "textHi": "आय प्रमाण पत्र सेवा चुनें और फ़ॉर्म भरें।" },
+        { "textEn": "Upload or submit the required documents and pay the fee shown.", "textHi": "आवश्यक दस्तावेज़ जमा करें और दिखाया गया शुल्क भरें।" },
+        { "textEn": "Save the application number and track it on the portal.", "textHi": "आवेदन संख्या सहेजें और पोर्टल पर स्थिति देखें।" }
+      ]
+    },
+    {
+      "stateCode": "RJ",
+      "slug": "caste-certificate",
+      "nameEn": "Caste Certificate",
+      "nameHi": "जाति प्रमाण पत्र",
+      "descriptionEn": "Proof of belonging to SC, ST, OBC or MBC categories for reservation and scheme benefits.",
+      "descriptionHi": "आरक्षण और योजनाओं के लाभ के लिए SC, ST, OBC या MBC वर्ग का प्रमाण।",
+      "issuingAuthorityEn": "Competent revenue officer (confirm on portal)",
+      "issuingAuthorityHi": "सक्षम राजस्व अधिकारी (पोर्टल पर पुष्टि करें)",
+      "feeEn": "Check at e-Mitra",
+      "feeHi": "ई-मित्र पर जांचें",
+      "processingTimeEn": "Check at e-Mitra",
+      "processingTimeHi": "ई-मित्र पर जांचें",
+      "officialUrl": "https://emitra.rajasthan.gov.in",
+      "sourceUrl": "https://emitra.rajasthan.gov.in",
+      "docs": [
+        { "nameEn": "Jan Aadhaar card", "nameHi": "जन आधार कार्ड", "mandatory": true },
+        { "nameEn": "Caste proof of a family member, if available", "nameHi": "परिवार के किसी सदस्य का जाति प्रमाण, यदि उपलब्ध हो", "mandatory": false }
+      ],
+      "stepsList": [
+        { "textEn": "Apply through SSO Rajasthan or an e-Mitra kiosk.", "textHi": "SSO राजस्थान या ई-मित्र केंद्र से आवेदन करें।" },
+        { "textEn": "Attach the documents listed on the portal and pay the fee shown.", "textHi": "पोर्टल पर बताए दस्तावेज़ लगाएं और दिखाया गया शुल्क भरें।" },
+        { "textEn": "Track the application number until the certificate is issued.", "textHi": "प्रमाण पत्र जारी होने तक आवेदन संख्या से स्थिति देखें।" }
+      ]
+    },
+    {
+      "stateCode": "RJ",
+      "slug": "mool-niwas",
+      "nameEn": "Domicile (Mool Niwas) Certificate",
+      "nameHi": "मूल निवास प्रमाण पत्र",
+      "descriptionEn": "Proof that you are a permanent resident of Rajasthan, used for state quota admissions and jobs.",
+      "descriptionHi": "राजस्थान का स्थायी निवासी होने का प्रमाण, राज्य कोटे के प्रवेश और नौकरियों के लिए।",
+      "issuingAuthorityEn": "Competent revenue officer (confirm on portal)",
+      "issuingAuthorityHi": "सक्षम राजस्व अधिकारी (पोर्टल पर पुष्टि करें)",
+      "feeEn": "Check at e-Mitra",
+      "feeHi": "ई-मित्र पर जांचें",
+      "processingTimeEn": "Check at e-Mitra",
+      "processingTimeHi": "ई-मित्र पर जांचें",
+      "officialUrl": "https://emitra.rajasthan.gov.in",
+      "sourceUrl": "https://emitra.rajasthan.gov.in",
+      "docs": [
+        { "nameEn": "Jan Aadhaar card", "nameHi": "जन आधार कार्ड", "mandatory": true },
+        { "nameEn": "Proof of residence in Rajasthan", "nameHi": "राजस्थान में निवास का प्रमाण", "mandatory": true }
+      ],
+      "stepsList": [
+        { "textEn": "Apply through SSO Rajasthan or an e-Mitra kiosk.", "textHi": "SSO राजस्थान या ई-मित्र केंद्र से आवेदन करें।" },
+        { "textEn": "Submit residence proof as listed on the portal.", "textHi": "पोर्टल पर बताया गया निवास प्रमाण जमा करें।" },
+        { "textEn": "Track the application number until the certificate is issued.", "textHi": "प्रमाण पत्र जारी होने तक आवेदन संख्या से स्थिति देखें।" }
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "stateCode": null,
+      "slug": "pm-kisan",
+      "nameEn": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
+      "nameHi": "पीएम-किसान (प्रधानमंत्री किसान सम्मान निधि)",
+      "departmentEn": "Ministry of Agriculture & Farmers Welfare, Government of India",
+      "departmentHi": "कृषि एवं किसान कल्याण मंत्रालय, भारत सरकार",
+      "category": "farmer",
+      "benefitEn": "₹6,000 per year in three instalments, paid directly to the bank account.",
+      "benefitHi": "₹6,000 प्रति वर्ष, तीन किस्तों में सीधे बैंक खाते में।",
+      "descriptionEn": "Income support for landholding farmer families. Some groups (for example income-tax payers and certain pensioners and professionals) are excluded; see the official list.",
+      "descriptionHi": "भूमिधारक किसान परिवारों को आय सहायता। कुछ वर्ग (जैसे आयकर दाता और कुछ पेंशनभोगी व पेशेवर) बाहर हैं; आधिकारिक सूची देखें।",
+      "procedureEn": "Register on the PM-KISAN portal or through a Common Service Centre, complete e-KYC and link Aadhaar with the bank account.",
+      "procedureHi": "पीएम-किसान पोर्टल या जन सेवा केंद्र से पंजीकरण करें, ई-केवाईसी पूरा करें और आधार को बैंक खाते से जोड़ें।",
+      "officialUrl": "https://pmkisan.gov.in",
+      "applyUrl": "https://pmkisan.gov.in",
+      "sourceUrl": "https://pmkisan.gov.in",
+      "rules": { "occupations": ["farmer"], "notes": "must own cultivable land in your name; excluded categories are listed on the portal" },
+      "docs": [
+        { "nameEn": "Aadhaar", "nameHi": "आधार", "mandatory": true },
+        { "nameEn": "Land ownership records", "nameHi": "भूमि स्वामित्व रिकॉर्ड", "mandatory": true },
+        { "nameEn": "Bank account details", "nameHi": "बैंक खाता विवरण", "mandatory": true }
+      ]
+    },
+    {
+      "stateCode": null,
+      "slug": "post-matric-scholarship-sc",
+      "nameEn": "Post-Matric Scholarship for Scheduled Caste Students",
+      "nameHi": "अनुसूचित जाति के विद्यार्थियों के लिए पोस्ट-मैट्रिक छात्रवृत्ति",
+      "departmentEn": "Ministry of Social Justice & Empowerment (implemented through state portals)",
+      "departmentHi": "सामाजिक न्याय एवं अधिकारिता मंत्रालय (राज्य पोर्टलों के माध्यम से)",
+      "category": "scholarship",
+      "benefitEn": "Support for fees and maintenance for studies after Class 10. Amounts vary by course; see the official notification.",
+      "benefitHi": "कक्षा 10 के बाद की पढ़ाई के लिए शुल्क और भरण-पोषण सहायता। राशि पाठ्यक्रम के अनुसार; आधिकारिक अधिसूचना देखें।",
+      "descriptionEn": "For SC students studying in Class 11 and above. In Rajasthan, apply through the state scholarship portal on SSO.",
+      "descriptionHi": "कक्षा 11 और उससे ऊपर पढ़ने वाले अनुसूचित जाति के विद्यार्थियों के लिए। राजस्थान में SSO पर राज्य छात्रवृत्ति पोर्टल से आवेदन करें।",
+      "procedureEn": "Log in to SSO Rajasthan, open the Scholarship (SJMS) app, fill the form, upload documents and submit through your institution.",
+      "procedureHi": "SSO राजस्थान में लॉग इन करें, छात्रवृत्ति (SJMS) ऐप खोलें, फ़ॉर्म भरें, दस्तावेज़ अपलोड करें और संस्थान के माध्यम से जमा करें।",
+      "officialUrl": "https://sje.rajasthan.gov.in",
+      "applyUrl": "https://sso.rajasthan.gov.in",
+      "sourceUrl": "https://scholarships.gov.in",
+      "rules": {
+        "categories": ["sc"],
+        "educationLevels": ["higher_secondary", "diploma", "ug", "pg", "phd"],
+        "occupations": ["student"],
+        "maxAnnualIncome": 250000,
+        "notes": "income limit and amounts must be confirmed in the current year's notification"
+      },
+      "docs": [
+        { "nameEn": "Caste certificate", "nameHi": "जाति प्रमाण पत्र", "mandatory": true },
+        { "nameEn": "Income certificate", "nameHi": "आय प्रमाण पत्र", "mandatory": true },
+        { "nameEn": "Previous year's marksheet", "nameHi": "पिछले वर्ष की अंकतालिका", "mandatory": true },
+        { "nameEn": "Jan Aadhaar / Aadhaar", "nameHi": "जन आधार / आधार", "mandatory": true },
+        { "nameEn": "Bank account details", "nameHi": "बैंक खाता विवरण", "mandatory": true }
+      ]
+    },
+    {
+      "stateCode": "RJ",
+      "slug": "rj-palanhar-yojana",
+      "nameEn": "Palanhar Yojana",
+      "nameHi": "पालनहार योजना",
+      "departmentEn": "Social Justice & Empowerment Department, Government of Rajasthan",
+      "departmentHi": "सामाजिक न्याय एवं अधिकारिता विभाग, राजस्थान सरकार",
+      "category": "child_welfare",
+      "benefitEn": "Monthly support for the care of eligible children by a relative or guardian (palanhar). Amounts: see the official page.",
+      "benefitHi": "पात्र बच्चों की देखभाल करने वाले रिश्तेदार/अभिभावक (पालनहार) को मासिक सहायता। राशि: आधिकारिक पृष्ठ देखें।",
+      "descriptionEn": "Covers specified categories of children (for example orphans). The exact categories and income limit are defined by the department.",
+      "descriptionHi": "निर्धारित श्रेणियों के बच्चों (जैसे अनाथ) के लिए। सटीक श्रेणियां और आय सीमा विभाग तय करता है।",
+      "procedureEn": "Apply through e-Mitra or SSO Rajasthan with the documents listed by the department.",
+      "procedureHi": "विभाग द्वारा बताए दस्तावेज़ों के साथ ई-मित्र या SSO राजस्थान से आवेदन करें।",
+      "officialUrl": "https://sje.rajasthan.gov.in",
+      "applyUrl": "https://sso.rajasthan.gov.in",
+      "sourceUrl": "https://sje.rajasthan.gov.in",
+      "rules": { "residentStates": ["RJ"], "notes": "child must fall in one of the department's listed categories" },
+      "docs": [
+        { "nameEn": "Jan Aadhaar card", "nameHi": "जन आधार कार्ड", "mandatory": true },
+        { "nameEn": "Documents proving the child's category", "nameHi": "बच्चे की श्रेणी साबित करने वाले दस्तावेज़", "mandatory": true }
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "slug": "affidavit-general",
+      "kind": "affidavit",
+      "titleEn": "General Affidavit",
+      "titleHi": "सामान्य शपथ पत्र",
+      "fields": [
+        { "name": "name", "labelEn": "Full name", "labelHi": "पूरा नाम", "required": true, "maxLen": 100 },
+        { "name": "relation", "labelEn": "Son/Daughter/Wife of", "labelHi": "पुत्र/पुत्री/पत्नी", "required": true, "maxLen": 100 },
+        { "name": "age", "labelEn": "Age", "labelHi": "आयु", "required": true, "maxLen": 3 },
+        { "name": "address", "labelEn": "Address", "labelHi": "पता", "required": true, "maxLen": 300 },
+        { "name": "statement", "labelEn": "What you declare", "labelHi": "आप क्या घोषित करते हैं", "required": true, "maxLen": 1500 },
+        { "name": "place", "labelEn": "Place", "labelHi": "स्थान", "required": true, "maxLen": 60 },
+        { "name": "date", "labelEn": "Date", "labelHi": "दिनांक", "required": true, "maxLen": 20 }
+      ],
+      "bodyEn": "AFFIDAVIT\n\nI, {{.name}}, {{.relation}}, aged {{.age}} years, resident of {{.address}}, do hereby solemnly affirm and declare as under:\n\n1. {{.statement}}\n\n2. That the above statement is true and correct to the best of my knowledge and belief, and nothing has been concealed therein.\n\nPlace: {{.place}}\nDate: {{.date}}\n\n\t\t\t\t\t\tDEPONENT\n\nVERIFICATION\nVerified at {{.place}} on {{.date}} that the contents of this affidavit are true and correct to the best of my knowledge and belief.\n\n\t\t\t\t\t\tDEPONENT",
+      "bodyHi": "शपथ पत्र\n\nमैं, {{.name}}, {{.relation}}, आयु {{.age}} वर्ष, निवासी {{.address}}, सत्यनिष्ठा से शपथपूर्वक घोषणा करता/करती हूँ कि:\n\n1. {{.statement}}\n\n2. उपरोक्त कथन मेरी जानकारी और विश्वास के अनुसार सत्य एवं सही है और इसमें कुछ भी छिपाया नहीं गया है।\n\nस्थान: {{.place}}\nदिनांक: {{.date}}\n\n\t\t\t\t\t\tशपथकर्ता\n\nसत्यापन\nमैं सत्यापित करता/करती हूँ कि इस शपथ पत्र की सामग्री मेरी जानकारी के अनुसार सत्य है। सत्यापित स्थान {{.place}}, दिनांक {{.date}}।\n\n\t\t\t\t\t\tशपथकर्ता"
+    },
+    {
+      "slug": "self-declaration",
+      "kind": "declaration",
+      "titleEn": "Self-Declaration",
+      "titleHi": "स्व-घोषणा पत्र",
+      "fields": [
+        { "name": "name", "labelEn": "Full name", "labelHi": "पूरा नाम", "required": true, "maxLen": 100 },
+        { "name": "relation", "labelEn": "Son/Daughter/Wife of", "labelHi": "पुत्र/पुत्री/पत्नी", "required": true, "maxLen": 100 },
+        { "name": "address", "labelEn": "Address", "labelHi": "पता", "required": true, "maxLen": 300 },
+        { "name": "purpose", "labelEn": "Purpose", "labelHi": "उद्देश्य", "required": true, "maxLen": 200 },
+        { "name": "declaration", "labelEn": "Declaration", "labelHi": "घोषणा", "required": true, "maxLen": 1000 },
+        { "name": "date", "labelEn": "Date", "labelHi": "दिनांक", "required": true, "maxLen": 20 }
+      ],
+      "bodyEn": "SELF-DECLARATION\n\nI, {{.name}}, {{.relation}}, resident of {{.address}}, declare for the purpose of {{.purpose}} that:\n\n{{.declaration}}\n\nI understand that a false declaration may lead to legal action.\n\nDate: {{.date}}\nSignature: ____________________",
+      "bodyHi": "स्व-घोषणा पत्र\n\nमैं, {{.name}}, {{.relation}}, निवासी {{.address}}, {{.purpose}} के उद्देश्य से घोषणा करता/करती हूँ कि:\n\n{{.declaration}}\n\nमैं समझता/समझती हूँ कि गलत घोषणा पर कानूनी कार्रवाई हो सकती है।\n\nदिनांक: {{.date}}\nहस्ताक्षर: ____________________"
+    },
+    {
+      "slug": "undertaking-general",
+      "kind": "undertaking",
+      "titleEn": "General Undertaking",
+      "titleHi": "सामान्य वचन पत्र",
+      "fields": [
+        { "name": "name", "labelEn": "Full name", "labelHi": "पूरा नाम", "required": true, "maxLen": 100 },
+        { "name": "address", "labelEn": "Address", "labelHi": "पता", "required": true, "maxLen": 300 },
+        { "name": "addressee", "labelEn": "Given to (office / institution)", "labelHi": "किसे दिया जा रहा है (कार्यालय / संस्था)", "required": true, "maxLen": 200 },
+        { "name": "undertaking", "labelEn": "What you undertake to do", "labelHi": "आप क्या करने का वचन देते हैं", "required": true, "maxLen": 1000 },
+        { "name": "date", "labelEn": "Date", "labelHi": "दिनांक", "required": true, "maxLen": 20 }
+      ],
+      "bodyEn": "UNDERTAKING\n\nTo,\n{{.addressee}}\n\nI, {{.name}}, resident of {{.address}}, hereby undertake that:\n\n{{.undertaking}}\n\nI shall be responsible for any consequence if this undertaking is found to be violated.\n\nDate: {{.date}}\nSignature: ____________________",
+      "bodyHi": "वचन पत्र\n\nसेवा में,\n{{.addressee}}\n\nमैं, {{.name}}, निवासी {{.address}}, वचन देता/देती हूँ कि:\n\n{{.undertaking}}\n\nइस वचन का उल्लंघन पाए जाने पर किसी भी परिणाम की ज़िम्मेदारी मेरी होगी।\n\nदिनांक: {{.date}}\nहस्ताक्षर: ____________________"
+    }
+  ]
+}

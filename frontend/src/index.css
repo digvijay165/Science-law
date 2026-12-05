@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* Light theme only. Colours chosen for strong contrast (WCAG AA) on white. */
+@theme {
+  --font-sans: "Noto Sans", "Nirmala UI", "Segoe UI", "Mangal", system-ui, sans-serif;
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-600: #1d4ed8;
+  --color-brand-700: #1e40af;
+  --color-brand-800: #1e3a8a;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { @apply bg-slate-50 text-slate-800 antialiased; }
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

@@ -1,0 +1,10 @@
+# Official government domains for LegalEase AI.
+# Lines starting with "." are suffixes (any subdomain matches). Other lines are exact domains
+# (subdomains match too). gov.in, nic.in, gov and mil.in are built in.
+# Review changes in a pull request: an entry here makes links look "official" to citizens.
+
+# Rajasthan (all under rajasthan.gov.in, already covered by .gov.in — listed for documentation)
+rajasthan.gov.in
+
+# Official Government of India sites outside .gov.in
+mygov.in
