@@ -91,6 +91,8 @@ export function normalizeError(err) {
   if (err && err.code && err.en) return err // already normalized
   const res = err?.response
   if (!res) return { ...NETWORK }
+  // No JSON at all (e.g. a static host with no backend behind /api): treat as unreachable.
+  if (typeof res.data === 'string' || res.data == null) return { ...NETWORK, status: res.status }
   const e = res.data?.error
   if (e && typeof e === 'object') {
     return { status: res.status, code: e.code || 'error', en: e.en || 'Something went wrong.', hi: e.hi || 'कुछ गलत हो गया।', details: e.details }
