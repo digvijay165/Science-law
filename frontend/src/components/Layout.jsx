@@ -6,7 +6,7 @@ import { useLang } from '../context/LangContext.jsx'
 import { useCapabilities } from '../context/CapabilitiesContext.jsx'
 import { NAV } from '../lib/nav.js'
 import { Alert, cx } from './ui.jsx'
-import { here } from '../lib/site.js'
+import { DEMO_MODE, here } from '../lib/site.js'
 
 const ROLE = { user: ['Citizen', 'नागरिक'], admin: ['Admin', 'एडमिन'], notary: ['Notary', 'नोटरी'], vendor: ['Stamp vendor', 'स्टाम्प विक्रेता'] }
 
@@ -137,9 +137,16 @@ export default function Layout() {
           <SideNav />
         </aside>
         <main id="main" className="min-w-0 flex-1 py-5 pb-16">
+          {DEMO_MODE && (
+            <Alert tone="warning" className="mb-4" title={L('Exhibition demo', 'प्रदर्शनी डेमो')}>
+              {L('This online copy is for demonstration only. All accounts and files are deleted regularly. Do not upload real documents or personal information.', 'यह ऑनलाइन कॉपी केवल प्रदर्शन के लिए है। सभी खाते और फ़ाइलें नियमित रूप से हटा दी जाती हैं। असली दस्तावेज़ या निजी जानकारी अपलोड न करें।')}
+            </Alert>
+          )}
           {capsError?.code === 'network' && (
-            <Alert tone="danger" className="mb-4" title={L('The LegalEase server is not running', 'LegalEase सर्वर नहीं चल रहा')}>
-              {L('Start the backend (go run ./cmd/api) and reload this page.', 'बैकएंड शुरू करें (go run ./cmd/api) और पेज दोबारा लोड करें।')}
+            <Alert tone="danger" className="mb-4" title={here(L, ['The LegalEase server is not running', 'LegalEase सर्वर नहीं चल रहा'], ['The LegalEase server is not responding', 'LegalEase सर्वर जवाब नहीं दे रहा'])}>
+              {here(L,
+                ['Start the backend (go run ./cmd/api) and reload this page.', 'बैकएंड शुरू करें (go run ./cmd/api) और पेज दोबारा लोड करें।'],
+                ['It may be waking up after a quiet period, which can take about a minute. Reload this page shortly.', 'कुछ देर बंद रहने के बाद यह चालू हो रहा हो सकता है, इसमें लगभग एक मिनट लगता है। थोड़ी देर में पेज दोबारा लोड करें।'])}
             </Alert>
           )}
           <Outlet />
