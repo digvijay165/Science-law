@@ -7,6 +7,7 @@ import { api } from '../lib/api.js'
 import { quickHelp } from '../lib/quickhelp.js'
 import { Alert, Button, Card, ErrorBox, PageHeader, Textarea, cx } from '../components/ui.jsx'
 import { ConsentBox } from '../components/ConsentBox.jsx'
+import { here } from '../lib/site.js'
 
 // Shared by the text and voice assistants: AI if available, otherwise keyword quick help.
 export function useAsk() {
@@ -30,13 +31,13 @@ export function AIStatusNote() {
   if (!caps) return null
   if (ai.available) {
     return (
-      <Alert tone={ai.local ? 'success' : 'warning'} title={ai.local ? L('AI runs on this computer', 'AI इसी कंप्यूटर पर चलता है') : L('AI uses an online service', 'AI एक ऑनलाइन सेवा का उपयोग करता है')}>
-        {ai.local ? L('Your questions do not leave this computer.', 'आपके सवाल इस कंप्यूटर से बाहर नहीं जाते।') : L('You will be asked before anything is sent. Personal numbers are hidden first.', 'कुछ भी भेजने से पहले आपसे पूछा जाएगा। निजी नंबर पहले छिपाए जाते हैं।')}
+      <Alert tone={ai.local ? 'success' : 'warning'} title={ai.local ? here(L, ['AI runs on this computer', 'AI इसी कंप्यूटर पर चलता है'], ['AI runs on the LegalEase server', 'AI LegalEase सर्वर पर चलता है']) : L('AI uses an online service', 'AI एक ऑनलाइन सेवा का उपयोग करता है')}>
+        {ai.local ? here(L, ['Your questions do not leave this computer.', 'आपके सवाल इस कंप्यूटर से बाहर नहीं जाते।'], ['Your questions are answered on the LegalEase server and not sent to any other AI company.', 'आपके सवालों का जवाब LegalEase सर्वर पर दिया जाता है, किसी और AI कंपनी को नहीं भेजा जाता।']) : L('You will be asked before anything is sent. Personal numbers are hidden first.', 'कुछ भी भेजने से पहले आपसे पूछा जाएगा। निजी नंबर पहले छिपाए जाते हैं।')}
       </Alert>
     )
   }
   return (
-    <Alert tone="unavailable" title={ai.blocked ? L('The AI service is blocked by settings', 'AI सेवा सेटिंग से बंद है') : L('AI is not set up on this computer', 'इस कंप्यूटर पर AI चालू नहीं है')}>
+    <Alert tone="unavailable" title={ai.blocked ? L('The AI service is blocked by settings', 'AI सेवा सेटिंग से बंद है') : here(L, ['AI is not set up on this computer', 'इस कंप्यूटर पर AI चालू नहीं है'], ['AI is not set up on this server', 'इस सर्वर पर AI चालू नहीं है'])}>
       {L('You can still use Quick help: it matches keywords and takes you to the right page. An administrator can turn on AI in Admin → AI settings.',
         'आप फिर भी त्वरित मदद इस्तेमाल कर सकते हैं: यह शब्द पहचानकर सही पेज पर ले जाती है। एडमिन, एडमिन → AI सेटिंग्स में AI चालू कर सकते हैं।')}
     </Alert>

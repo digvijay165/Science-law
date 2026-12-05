@@ -92,9 +92,9 @@ func New(cfg *config.Config, db *gorm.DB, log *slog.Logger, opt Options) (*App, 
 	mon := &doctrace.Monitor{DB: db, Audit: auditLog, Log: log, Index: &doctrace.Indexer{DB: db, OCR: opt.OCR, MaxBytes: maxBytes}}
 
 	r := gin.New()
-	_ = r.SetTrustedProxies(nil) // ClientIP = socket address; set proxies explicitly if you add one
+	_ = r.SetTrustedProxies(nil) // ClientIP = socket address; RealIP sets it from X-Forwarded-For when configured
 	r.MaxMultipartMemory = 8 << 20
-	r.Use(middleware.RequestID(), middleware.Recovery(log), middleware.Logger(log), middleware.SecureHeaders(cfg.IsProduction()), middleware.CORS(cfg.CORSOrigins))
+	r.Use(middleware.RealIP(cfg.TrustedProxyHops), middleware.RequestID(), middleware.Recovery(log), middleware.Logger(log), middleware.SecureHeaders(cfg.IsProduction()), middleware.CORS(cfg.CORSOrigins))
 	r.NoRoute(func(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"error": gin.H{"code": "not_found", "en": "No such endpoint.", "hi": "ऐसा कोई endpoint नहीं।"}})
 	})

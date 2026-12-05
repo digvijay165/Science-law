@@ -316,7 +316,64 @@ To reset the demo afterwards, stop the API, delete `backend/data/`, then run `se
 
 ---
 
-## 9. Troubleshooting
+## 9. Putting it online (Render + Vercel)
+
+The local install above is the default. To make the app available on the internet, use two hosts:
+- **Render** runs the Go backend in a container with a persistent disk for the database and uploads.
+- **Vercel** serves the React frontend.
+
+> **Think before you go public.** Anyone on the internet can then register and upload documents.
+> The documents are stored encrypted on Render's servers, and you become responsible for that data.
+> A persistent disk needs a **paid** Render instance (Starter plan plus about 1 GB of disk); the
+> free plan deletes all files on every restart.
+
+### 9.1 Backend on Render
+
+1. Sign in at <https://render.com> with GitHub.
+2. Click **New → Blueprint** and choose this repository. Render reads [`render.yaml`](render.yaml).
+3. When asked, fill in:
+   - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: your admin login, 10+ characters with a letter and a digit.
+   - `CORS_ORIGINS`: your Vercel address, e.g. `https://science-law.vercel.app`. You can come back and set it after 9.2.
+4. Click **Apply**. The first build takes a few minutes.
+5. Open `https://<your-service>.onrender.com/api/v1/health`. It should show `{"status":"ok"}`.
+6. In Render → **Environment**, copy `MASTER_KEY` somewhere safe. Without it, stored documents cannot be decrypted.
+
+What the container does ([`backend/Dockerfile`](backend/Dockerfile), [`docker-entrypoint.sh`](backend/docker-entrypoint.sh)):
+- On every start it runs `seed`, which only adds missing content, then starts the API on Render's `PORT`.
+- It includes Tesseract (English and Hindi) and Poppler, so OCR works online.
+- It runs as a non-root user.
+- The database and encrypted files live on the disk at `/app/data`.
+- To load the synthetic exhibition data, set `LOAD_DEMO_DATA=true` **and** your own `DEMO_PASSWORD`. The README default password is refused, because it is public.
+- `TRUSTED_PROXY_HOPS=1` makes rate limits and audit logs use the visitor's IP instead of Render's proxy. After the first login, check Admin → Audit log: the IP column should show your own public IP. If it shows a proxy address, change the value in Render → Environment.
+
+### 9.2 Frontend on Vercel
+
+1. Sign in at <https://vercel.com> with GitHub.
+2. Click **Add New → Project** and import this repository.
+3. Set **Root Directory** to `frontend`. The framework (Vite) is detected; [`frontend/vercel.json`](frontend/vercel.json) handles page links.
+4. Under **Environment Variables**, add `VITE_API_BASE` = `https://<your-service>.onrender.com/api/v1`.
+5. Deploy. Then put the Vercel address into Render's `CORS_ORIGINS` (step 9.1.3) if you have not already.
+
+From the command line instead:
+
+```powershell
+cd frontend
+```
+```powershell
+npx vercel@latest login
+```
+```powershell
+npx vercel@latest --prod --build-env VITE_API_BASE=https://<your-service>.onrender.com/api/v1
+```
+
+When `VITE_API_BASE` is set, the pages describe the privacy situation correctly for a hosted
+server (for example "stored encrypted on the LegalEase server" instead of "on this computer").
+
+Both hosts redeploy automatically when you push to `main`.
+
+---
+
+## 10. Troubleshooting
 
 | Problem | Fix |
 |---|---|
@@ -324,5 +381,7 @@ To reset the demo afterwards, stop the API, delete `backend/data/`, then run `se
 | `npm install` fails with ERESOLVE | Use Node 20.19+ or 22.12+, delete `node_modules`, try again |
 | Login says "Too many attempts" | Login is rate-limited and locks after repeated failures. Wait 15 minutes, or restart the API in development. |
 | Port 5173 is busy | `npm run dev -- --port 5174` |
+| Online: every page says "Cannot reach the LegalEase server" | Check that `VITE_API_BASE` on Vercel ends in `/api/v1` and that the Vercel address (exactly, with `https://` and no trailing `/`) is in Render's `CORS_ORIGINS`. Redeploy Vercel after changing `VITE_API_BASE`, because it is baked in at build time. |
+| Online: the first request after a pause is slow | Normal on small plans while the instance starts. |
 | `JWT_SECRET` / `MASTER_KEY` error at start | Both are required in `backend/.env` (section 2.1) |
 | Microphone does nothing | Allow microphone access in the browser. On Firefox, use typing. |

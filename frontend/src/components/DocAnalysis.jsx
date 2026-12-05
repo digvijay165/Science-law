@@ -3,6 +3,7 @@ import { useLang } from '../context/LangContext.jsx'
 import { Alert } from './ui.jsx'
 import { ResultPanel } from './ResultPanel.jsx'
 import { StatusBadge } from './StatusBadge.jsx'
+import { here } from '../lib/site.js'
 
 export function MalwareResult({ scan }) {
   const { L } = useLang()
@@ -10,7 +11,7 @@ export function MalwareResult({ scan }) {
   const text = {
     clean: [L('ClamAV scanned this file and found no known malware.', 'ClamAV ने फ़ाइल स्कैन की और कोई ज्ञात मैलवेयर नहीं मिला।'), 'success'],
     infected: [L(`Malware found: ${scan.detail}. Do not open this file. Delete it.`, `मैलवेयर मिला: ${scan.detail}। यह फ़ाइल न खोलें। इसे हटा दें।`), 'danger'],
-    unavailable: [L('NOT scanned: the virus scanner (ClamAV) is not running on this computer. This file has not been checked for malware.', 'स्कैन नहीं हुआ: इस कंप्यूटर पर वायरस स्कैनर (ClamAV) नहीं चल रहा। फ़ाइल की मैलवेयर जांच नहीं हुई।'), 'unavailable'],
+    unavailable: [here(L, ['NOT scanned: the virus scanner (ClamAV) is not running on this computer. This file has not been checked for malware.', 'स्कैन नहीं हुआ: इस कंप्यूटर पर वायरस स्कैनर (ClamAV) नहीं चल रहा। फ़ाइल की मैलवेयर जांच नहीं हुई।'], ['NOT scanned: the virus scanner (ClamAV) is not running on the server. This file has not been checked for malware.', 'स्कैन नहीं हुआ: सर्वर पर वायरस स्कैनर (ClamAV) नहीं चल रहा। फ़ाइल की मैलवेयर जांच नहीं हुई।']), 'unavailable'],
     error: [L(`The scan failed: ${scan.detail}. The file has not been checked.`, `स्कैन विफल: ${scan.detail}। फ़ाइल की जांच नहीं हुई।`), 'danger'],
   }[scan.status] || [scan.detail, 'info']
   return (

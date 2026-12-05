@@ -13,7 +13,10 @@ let accessToken = null
 let refreshing = null
 const listeners = new Set()
 
-export const http = axios.create({ baseURL: '/api/v1', timeout: 120000 })
+// Local development: '/api/v1' (Vite forwards it). Hosted: set VITE_API_BASE at build time,
+// e.g. https://legalease-api.onrender.com/api/v1 – it is a public URL, never a secret.
+export const API_BASE = (import.meta.env.VITE_API_BASE || '/api/v1').replace(/\/+$/, '')
+export const http = axios.create({ baseURL: API_BASE, timeout: 120000 })
 
 export function onSessionChange(fn) {
   listeners.add(fn)
@@ -41,7 +44,7 @@ export async function refreshSession() {
   if (!rt) throw new Error('no session')
   if (!refreshing) {
     refreshing = axios
-      .post('/api/v1/auth/refresh', { refreshToken: rt })
+      .post(`${API_BASE}/auth/refresh`, { refreshToken: rt })
       .then((r) => {
         setSession(r.data.data)
         return r.data.data
@@ -83,8 +86,9 @@ http.interceptors.response.use(
 const NETWORK = {
   status: 0,
   code: 'network',
-  en: 'Cannot reach the LegalEase server. Is the backend running on this computer?',
-  hi: 'LegalEase सर्वर से जुड़ नहीं पा रहे। क्या इस कंप्यूटर पर बैकएंड चल रहा है?',
+  ...(import.meta.env.VITE_API_BASE
+    ? { en: 'Cannot reach the LegalEase server. Please try again in a minute.', hi: 'LegalEase सर्वर से जुड़ नहीं पा रहे। कृपया एक मिनट बाद फिर कोशिश करें।' }
+    : { en: 'Cannot reach the LegalEase server. Is the backend running on this computer?', hi: 'LegalEase सर्वर से जुड़ नहीं पा रहे। क्या इस कंप्यूटर पर बैकएंड चल रहा है?' }),
 }
 
 export function normalizeError(err) {

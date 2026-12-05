@@ -9,6 +9,7 @@ import { Button, Card, Disclaimer, ErrorBox, ExternalLink, PageHeader, Textarea 
 import { ResultPanel } from '../../components/ResultPanel.jsx'
 import { StatusBadge } from '../../components/StatusBadge.jsx'
 import { ConsentBox } from '../../components/ConsentBox.jsx'
+import { here } from '../../lib/site.js'
 
 const TOOLS = [
   { to: '/cyber/website', icon: Globe, en: 'Fake website check', hi: 'नकली वेबसाइट जांच', den: 'Is this link an official government site?', dhi: 'क्या यह लिंक आधिकारिक सरकारी साइट है?' },
@@ -47,7 +48,7 @@ export default function CyberHome() {
   return (
     <div>
       <PageHeader icon={Shield} title={L('CyberShield', 'साइबर शील्ड')}
-        subtitle={L('Check suspicious messages, links, QR codes and files before you act. Checks run on this computer.', 'कुछ करने से पहले संदिग्ध संदेश, लिंक, QR कोड और फ़ाइलें जांचें। जांच इसी कंप्यूटर पर होती है।')} />
+        subtitle={here(L, ['Check suspicious messages, links, QR codes and files before you act. Checks run on this computer.', 'कुछ करने से पहले संदिग्ध संदेश, लिंक, QR कोड और फ़ाइलें जांचें। जांच इसी कंप्यूटर पर होती है।'], ['Check suspicious messages, links, QR codes and files before you act. Checks run on the LegalEase server.', 'कुछ करने से पहले संदिग्ध संदेश, लिंक, QR कोड और फ़ाइलें जांचें। जांच LegalEase सर्वर पर होती है।'])} />
 
       <div className="grid gap-5 lg:grid-cols-5">
         <div className="space-y-4 lg:col-span-3">
@@ -114,7 +115,7 @@ export default function CyberHome() {
           </ul>
           {caps && (
             <Card>
-              <h2 className="text-sm font-bold">{L('Checks available on this computer', 'इस कंप्यूटर पर उपलब्ध जांच')}</h2>
+              <h2 className="text-sm font-bold">{here(L, ['Checks available on this computer', 'इस कंप्यूटर पर उपलब्ध जांच'], ['Checks available on this server', 'इस सर्वर पर उपलब्ध जांच'])}</h2>
               <ul className="mt-2 space-y-1.5 text-sm">
                 <li className="flex justify-between">{L('Message & link rules', 'संदेश व लिंक नियम')} <StatusBadge status="ok" /></li>
                 <li className="flex justify-between">{L('Virus scanner (ClamAV)', 'वायरस स्कैनर (ClamAV)')} <StatusBadge status={caps.malwareScan} /></li>

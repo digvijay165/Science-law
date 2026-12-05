@@ -6,6 +6,7 @@ import { useLang } from '../context/LangContext.jsx'
 import { useCapabilities } from '../context/CapabilitiesContext.jsx'
 import { NAV } from '../lib/nav.js'
 import { Alert, cx } from './ui.jsx'
+import { here } from '../lib/site.js'
 
 const ROLE = { user: ['Citizen', 'नागरिक'], admin: ['Admin', 'एडमिन'], notary: ['Notary', 'नोटरी'], vendor: ['Stamp vendor', 'स्टाम्प विक्रेता'] }
 
@@ -148,9 +149,11 @@ export default function Layout() {
       <footer className="no-print border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-5 py-4 text-xs text-slate-600">
           <span>
-            {L(
-              'Runs on this computer. Your files stay in local, encrypted storage. Not a government website. Drafts are not legally valid until properly signed and notarised.',
-              'यह इसी कंप्यूटर पर चलता है। आपकी फ़ाइलें स्थानीय, एन्क्रिप्टेड स्टोरेज में रहती हैं। यह सरकारी वेबसाइट नहीं है। मसौदे सही हस्ताक्षर और नोटरी के बिना मान्य नहीं हैं।',
+            {here(L,
+              ['Runs on this computer. Your files stay in local, encrypted storage. Not a government website. Drafts are not legally valid until properly signed and notarised.',
+                'यह इसी कंप्यूटर पर चलता है। आपकी फ़ाइलें स्थानीय, एन्क्रिप्टेड स्टोरेज में रहती हैं। यह सरकारी वेबसाइट नहीं है। मसौदे सही हस्ताक्षर और नोटरी के बिना मान्य नहीं हैं।'],
+              ['Files you upload are stored encrypted on the LegalEase server. Not a government website. Drafts are not legally valid until properly signed and notarised.',
+                'आपकी अपलोड की गई फ़ाइलें LegalEase सर्वर पर एन्क्रिप्ट करके रखी जाती हैं। यह सरकारी वेबसाइट नहीं है। मसौदे सही हस्ताक्षर और नोटरी के बिना मान्य नहीं हैं।'],
             )}
           </span>
           <a href="tel:1930" className="flex items-center gap-1 font-semibold text-red-700">

@@ -28,6 +28,9 @@ type Config struct {
 	MaxUploadMB    int64
 	RateLimitRPS   float64
 	RateLimitBurst int
+	// TrustedProxyHops is how many reverse proxies sit in front of the server and append
+	// to X-Forwarded-For. 0 (default) = use the socket address and ignore the header.
+	TrustedProxyHops int
 
 	TesseractPath string // empty = look up "tesseract" on PATH
 	OCRLangs      string // e.g. "eng+hin"
@@ -119,6 +122,13 @@ func Load() (*Config, error) {
 	}
 	if c.RateLimitBurst, err = strconv.Atoi(getenv("RATE_LIMIT_BURST", "20")); err != nil {
 		return nil, errors.New("RATE_LIMIT_BURST must be an integer")
+	}
+	if c.TrustedProxyHops, err = strconv.Atoi(getenv("TRUSTED_PROXY_HOPS", "0")); err != nil || c.TrustedProxyHops < 0 || c.TrustedProxyHops > 5 {
+		return nil, errors.New("TRUSTED_PROXY_HOPS must be a number from 0 to 5")
+	}
+	// Hosting platforms (Render, Railway, Fly…) give the port in PORT. HTTP_ADDR still wins if set.
+	if os.Getenv("HTTP_ADDR") == "" && os.Getenv("PORT") != "" {
+		c.Addr = "0.0.0.0:" + os.Getenv("PORT")
 	}
 
 	secret := getenv("JWT_SECRET", "")

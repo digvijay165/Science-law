@@ -8,6 +8,7 @@ import { api } from '../lib/api.js'
 import { daysUntil, fmtDate, fmtDateTime } from '../lib/format.js'
 import { Card, EmptyState, ErrorBox, PageHeader, Spinner } from '../components/ui.jsx'
 import { StatusBadge } from '../components/StatusBadge.jsx'
+import { here } from '../lib/site.js'
 
 export default function Dashboard() {
   const { L, lang } = useLang()
@@ -122,7 +123,7 @@ export default function Dashboard() {
           </div>
 
           <Card>
-            <h2 className="flex items-center gap-2 font-bold"><Shield className="size-5" /> {L('Service status on this computer', 'इस कंप्यूटर पर सेवाओं की स्थिति')}</h2>
+            <h2 className="flex items-center gap-2 font-bold"><Shield className="size-5" /> {here(L, ['Service status on this computer', 'इस कंप्यूटर पर सेवाओं की स्थिति'], ['Service status', 'सेवाओं की स्थिति'])}</h2>
             {caps ? (
               <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
                 <li className="flex justify-between gap-2">{L('Virus scanner', 'वायरस स्कैनर')} <StatusBadge status={caps.malwareScan} /></li>

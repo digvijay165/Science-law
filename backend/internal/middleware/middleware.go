@@ -4,6 +4,7 @@ package middleware
 import (
 	"log/slog"
 	"net/http"
+	"net/netip"
 	"slices"
 	"strings"
 	"sync"
@@ -94,6 +95,26 @@ func CORS(origins []string) gin.HandlerFunc {
 		if c.Request.Method == http.MethodOptions {
 			c.AbortWithStatus(http.StatusNoContent)
 			return
+		}
+		c.Next()
+	}
+}
+
+// RealIP replaces the socket address with the client address when the server runs behind
+// `hops` reverse proxies. Each proxy APPENDS the address it received the request from to
+// X-Forwarded-For, so the entry `hops` places from the right was written by our outermost
+// proxy and cannot be forged by the client (anything a client sends ends up further left).
+// With hops = 0 the header is ignored completely.
+func RealIP(hops int) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if hops > 0 {
+			parts := strings.Split(c.GetHeader("X-Forwarded-For"), ",")
+			if len(parts) >= hops {
+				ip := strings.TrimSpace(parts[len(parts)-hops])
+				if addr, err := netip.ParseAddr(ip); err == nil {
+					c.Request.RemoteAddr = netip.AddrPortFrom(addr.Unmap(), 0).String()
+				}
+			}
 		}
 		c.Next()
 	}

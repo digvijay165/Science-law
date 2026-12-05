@@ -1,0 +1,4 @@
+* text=auto
+# Shell scripts run inside Linux containers: always LF, or the shebang breaks.
+*.sh text eol=lf
+Dockerfile text eol=lf

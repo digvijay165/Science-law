@@ -8,6 +8,7 @@ import { daysUntil, fmtBytes, fmtDate, shortHash } from '../../lib/format.js'
 import { DOC_CATEGORIES } from '../../lib/categories.js'
 import { Alert, Button, Card, EmptyState, ErrorBox, FileInput, Input, PageHeader, Select, Spinner } from '../../components/ui.jsx'
 import { StatusBadge } from '../../components/StatusBadge.jsx'
+import { here } from '../../lib/site.js'
 
 function OCRText({ doc }) {
   const { L } = useLang()
@@ -80,7 +81,7 @@ function DocRow({ d, onChange }) {
             <div className="flex flex-wrap gap-2">
               <Link to={`/integrity?doc=${d.id}`} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-slate-300 px-3 text-sm font-semibold hover:bg-slate-50"><FileCheck2 className="size-4" /> {L('Check integrity', 'अखंडता जांचें')}</Link>
               <Link to={`/doctrace?doc=${d.id}`} className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-slate-300 px-3 text-sm font-semibold hover:bg-slate-50"><Fingerprint className="size-4" /> {L('Monitor for misuse', 'दुरुपयोग की निगरानी')}</Link>
-              <Button variant="danger" icon={Trash2} onClick={async () => { if (confirm(L('Delete this document permanently? The encrypted file is removed from this computer.', 'यह दस्तावेज़ स्थायी रूप से हटाएं? एन्क्रिप्टेड फ़ाइल इस कंप्यूटर से हट जाएगी।'))) { await api.del(`/documents/${d.id}`); onChange() } }}>{L('Delete', 'हटाएं')}</Button>
+              <Button variant="danger" icon={Trash2} onClick={async () => { if (confirm(here(L, ['Delete this document permanently? The encrypted file is removed from this computer.', 'यह दस्तावेज़ स्थायी रूप से हटाएं? एन्क्रिप्टेड फ़ाइल इस कंप्यूटर से हट जाएगी।'], ['Delete this document permanently? The encrypted file is removed from the server.', 'यह दस्तावेज़ स्थायी रूप से हटाएं? एन्क्रिप्टेड फ़ाइल सर्वर से हट जाएगी।']))) { await api.del(`/documents/${d.id}`); onChange() } }}>{L('Delete', 'हटाएं')}</Button>
             </div>
           </div>
           <OCRText doc={d} />
@@ -134,7 +135,7 @@ export default function Locker() {
   return (
     <div>
       <PageHeader icon={Lock} title={L('Secure document locker', 'सुरक्षित दस्तावेज़ लॉकर')}
-        subtitle={L('Files are encrypted (AES-256) and stored only on this computer. Only you can open them.', 'फ़ाइलें एन्क्रिप्ट (AES-256) होकर केवल इसी कंप्यूटर पर रखी जाती हैं। केवल आप इन्हें खोल सकते हैं।')} />
+        subtitle={here(L, ['Files are encrypted (AES-256) and stored only on this computer. Only you can open them.', 'फ़ाइलें एन्क्रिप्ट (AES-256) होकर केवल इसी कंप्यूटर पर रखी जाती हैं। केवल आप इन्हें खोल सकते हैं।'], ['Files are encrypted (AES-256) and stored on the LegalEase server. Only your account can download them.', 'फ़ाइलें एन्क्रिप्ट (AES-256) होकर LegalEase सर्वर पर रखी जाती हैं। केवल आपका खाता इन्हें डाउनलोड कर सकता है।'])} />
       <div className="grid gap-5 lg:grid-cols-3">
         <Card className="space-y-3 lg:col-span-1">
           <h2 className="flex items-center gap-2 font-bold"><Upload className="size-5" /> {L('Add a document', 'दस्तावेज़ जोड़ें')}</h2>

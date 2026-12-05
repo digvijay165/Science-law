@@ -1,0 +1,44 @@
+# Render Blueprint for the LegalEase AI backend.
+# Render dashboard → New → Blueprint → pick this GitHub repo. Render reads this file.
+# A persistent disk needs a paid instance (the free plan wipes files on every restart,
+# which would delete the database and all uploaded documents).
+services:
+  - type: web
+    name: legalease-api
+    runtime: docker
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    region: singapore          # closest Render region to India
+    plan: starter
+    numInstances: 1            # SQLite: never scale above one instance
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    disk:
+      name: legalease-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      # Render generates a random 256-bit base64 value for each. Back up MASTER_KEY
+      # (Render dashboard → Environment) – without it the stored documents cannot be decrypted.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MASTER_KEY
+        generateValue: true
+      # You fill these in when Render asks (sync: false = not stored in this file).
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS        # your Vercel address, e.g. https://science-law.vercel.app
+        sync: false
+      # Render's proxy appends the visitor's IP to X-Forwarded-For.
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
+      - key: MAX_UPLOAD_MB
+        value: "10"
+      - key: LOAD_DEMO_DATA      # "true" + your own DEMO_PASSWORD to load the synthetic exhibition data
+        value: "false"
+      - key: AI_PROVIDER
+        value: noop
