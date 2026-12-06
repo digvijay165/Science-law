@@ -13,6 +13,8 @@ Everything runs **on your own computer**:
 | Uploaded files | AES-256-GCM encrypted files | `backend/data/storage/` |
 | Frontend | React + Vite + Tailwind + React Router + Axios | `http://localhost:5173` |
 
+A demo copy also runs online (section 9): <https://digvijay165.github.io/Science-law/>.
+
 External services (Gemini, Google Safe Browsing, RDAP) are **optional and off by default**.
 The app asks the user before any of their text leaves the computer.
 
@@ -316,60 +318,83 @@ To reset the demo afterwards, stop the API, delete `backend/data/`, then run `se
 
 ---
 
-## 9. Putting it online (Render + Vercel)
+## 9. Putting it online (GitHub Pages + Render)
 
-The local install above is the default. To make the app available on the internet, use two hosts:
-- **Render** runs the Go backend in a container with a persistent disk for the database and uploads.
-- **Vercel** serves the React frontend.
+Live demo: **<https://digvijay165.github.io/Science-law/>**
 
-> **Think before you go public.** Anyone on the internet can then register and upload documents.
-> The documents are stored encrypted on Render's servers, and you become responsible for that data.
-> A persistent disk needs a **paid** Render instance (Starter plan plus about 1 GB of disk); the
-> free plan deletes all files on every restart.
+The local install above is the default. The online copy uses two free hosts:
+- **GitHub Pages** serves the React frontend. GitHub only hosts static files, so it cannot run the backend.
+- **Render** (free plan) runs the Go backend in a container.
+
+> **The online copy is a demo, not a service.** Render's free plan has no permanent disk: the
+> database and every uploaded file are deleted whenever the server restarts, redeploys or wakes
+> up. Each start loads the content and the synthetic demo data again. A yellow banner on every
+> page tells visitors not to upload real documents. Never use it for real people's documents.
+>
+> For permanent storage you need a paid Render instance: in [`render.yaml`](render.yaml) set
+> `plan: starter` and add `disk: { name: legalease-data, mountPath: /app/data, sizeGB: 1 }`.
+> Then also copy `MASTER_KEY` somewhere safe, because without it stored documents cannot be decrypted.
 
 ### 9.1 Backend on Render
 
 1. Sign in at <https://render.com> with GitHub.
 2. Click **New → Blueprint** and choose this repository. Render reads [`render.yaml`](render.yaml).
 3. When asked, fill in:
-   - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: your admin login, 10+ characters with a letter and a digit.
-   - `CORS_ORIGINS`: your Vercel address, e.g. `https://science-law.vercel.app`. You can come back and set it after 9.2.
+   - `ADMIN_EMAIL`: the admin login.
+   - `ADMIN_PASSWORD` and `DEMO_PASSWORD`: at least 10 characters with a letter and a digit.
+     Easiest is Render's **Generate** button. `DEMO_PASSWORD` must not be the README default
+     (`Demo-pass-2026`), because that one is public.
+   - `CORS_ORIGINS`: the address the frontend is served from, exactly, with no path and no
+     trailing `/`. For GitHub Pages that is `https://<github-user>.github.io`.
 4. Click **Apply**. The first build takes a few minutes.
 5. Open `https://<your-service>.onrender.com/api/v1/health`. It should show `{"status":"ok"}`.
-6. In Render → **Environment**, copy `MASTER_KEY` somewhere safe. Without it, stored documents cannot be decrypted.
+
+To read the passwords later, open Render → your service → **Environment** and click the eye icon.
+`ADMIN_PASSWORD` is for the admin account; `DEMO_PASSWORD` is for the demo citizen, notary and
+vendor accounts (section 3).
 
 What the container does ([`backend/Dockerfile`](backend/Dockerfile), [`docker-entrypoint.sh`](backend/docker-entrypoint.sh)):
-- On every start it runs `seed`, which only adds missing content, then starts the API on Render's `PORT`.
+- On every start it runs `seed` (content and admin account), loads the synthetic demo data when
+  `LOAD_DEMO_DATA=true`, then starts the API on Render's `PORT`.
+- If `ADMIN_PASSWORD` is too short, `seed` fails and the deploy shows "Exited with status 1".
+  The deploy log then says `seed failed: password must be 10 to 128 characters`.
 - It includes Tesseract (English and Hindi) and Poppler, so OCR works online.
 - It runs as a non-root user.
-- The database and encrypted files live on the disk at `/app/data`.
-- To load the synthetic exhibition data, set `LOAD_DEMO_DATA=true` **and** your own `DEMO_PASSWORD`. The README default password is refused, because it is public.
-- `TRUSTED_PROXY_HOPS=1` makes rate limits and audit logs use the visitor's IP instead of Render's proxy. After the first login, check Admin → Audit log: the IP column should show your own public IP. If it shows a proxy address, change the value in Render → Environment.
+- `TRUSTED_PROXY_HOPS=1` makes rate limits and audit logs use the visitor's IP instead of
+  Render's proxy. After the first login, check Admin → Audit log: the IP column should show your
+  own public IP. If it shows a proxy address, change the value in Render → Environment.
+- The free instance sleeps after 15 minutes without visitors. The first visit after that takes
+  about a minute, and the site shows a "waking up" message meanwhile.
 
-### 9.2 Frontend on Vercel
+### 9.2 Frontend on GitHub Pages
 
-1. Sign in at <https://vercel.com> with GitHub.
-2. Click **Add New → Project** and import this repository.
-3. Set **Root Directory** to `frontend`. The framework (Vite) is detected; [`frontend/vercel.json`](frontend/vercel.json) handles page links.
-4. Under **Environment Variables**, add `VITE_API_BASE` = `https://<your-service>.onrender.com/api/v1`.
-5. Deploy. Then put the Vercel address into Render's `CORS_ORIGINS` (step 9.1.3) if you have not already.
+The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs the frontend
+tests, builds the site and publishes it. It runs on every push to `main` that changes
+`frontend/`, and can be started by hand under **Actions → Deploy frontend to GitHub Pages → Run workflow**.
 
-From the command line instead:
+Setting it up once in your own copy of the repository:
 
-```powershell
-cd frontend
-```
-```powershell
-npx vercel@latest login
-```
-```powershell
-npx vercel@latest --prod --build-env VITE_API_BASE=https://<your-service>.onrender.com/api/v1
-```
+1. On GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**. Or from PowerShell:
 
-When `VITE_API_BASE` is set, the pages describe the privacy situation correctly for a hosted
-server (for example "stored encrypted on the LegalEase server" instead of "on this computer").
+   ```powershell
+   gh api -X POST repos/<github-user>/<repo>/pages -f build_type=workflow
+   ```
+2. In `pages.yml`, set `VITE_API_BASE` to `https://<your-service>.onrender.com/api/v1`.
+   It is a public address, not a secret.
+3. Push to `main`. The site appears at `https://<github-user>.github.io/<repo>/`.
+4. Put `https://<github-user>.github.io` into Render's `CORS_ORIGINS` (step 9.1.3).
 
-Both hosts redeploy automatically when you push to `main`.
+What the build sets:
+
+| Setting | Value | Why |
+|---|---|---|
+| `VITE_BASE` | `/<repo>/` | Pages serves the site from a sub-path; asset links and page routes use it. |
+| `VITE_API_BASE` | Render API address | The browser calls the backend directly. Also switches privacy wording to "stored encrypted on the LegalEase server" instead of "on this computer". |
+| `VITE_DEMO_MODE` | `true` | Shows the "demo only, do not upload real documents" banner. |
+
+Pages has no rewrite rules, so the workflow copies `index.html` to `404.html`. Opening a link
+such as `/Science-law/login` directly then still shows the app. The browser receives HTTP status
+404 for such links, but the page works normally.
 
 ---
 
@@ -381,7 +406,9 @@ Both hosts redeploy automatically when you push to `main`.
 | `npm install` fails with ERESOLVE | Use Node 20.19+ or 22.12+, delete `node_modules`, try again |
 | Login says "Too many attempts" | Login is rate-limited and locks after repeated failures. Wait 15 minutes, or restart the API in development. |
 | Port 5173 is busy | `npm run dev -- --port 5174` |
-| Online: every page says "Cannot reach the LegalEase server" | Check that `VITE_API_BASE` on Vercel ends in `/api/v1` and that the Vercel address (exactly, with `https://` and no trailing `/`) is in Render's `CORS_ORIGINS`. Redeploy Vercel after changing `VITE_API_BASE`, because it is baked in at build time. |
-| Online: the first request after a pause is slow | Normal on small plans while the instance starts. |
+| Online: every page says "The LegalEase server is not responding" | Wait a minute and reload: the free Render instance may be waking up. If it stays, open `https://<your-service>.onrender.com/api/v1/health`. If that works, check that `VITE_API_BASE` in `pages.yml` ends in `/api/v1` and that Render's `CORS_ORIGINS` is exactly `https://<github-user>.github.io` (no path, no trailing `/`). `VITE_API_BASE` is baked in at build time, so re-run the Pages workflow after changing it. |
+| Online: Render deploy fails with "Exited with status 1" | Open the deploy log. `seed failed: password must be 10 to 128 characters` means `ADMIN_PASSWORD` is too short: replace it in Render → Environment (the **Generate** button works). |
+| Online: accounts or uploads disappeared | Expected on the free plan: every restart wipes the data and reloads the demo data (section 9). |
+| Online: page is blank or unstyled on GitHub Pages | `VITE_BASE` must be `/<repo>/` with both slashes; the workflow sets it from the repository name. |
 | `JWT_SECRET` / `MASTER_KEY` error at start | Both are required in `backend/.env` (section 2.1) |
 | Microphone does nothing | Allow microphone access in the browser. On Firefox, use typing. |

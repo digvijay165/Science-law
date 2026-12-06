@@ -33,7 +33,7 @@ services:
         sync: false
       - key: DEMO_PASSWORD       # password for the synthetic demo accounts (not the README default)
         sync: false
-      - key: CORS_ORIGINS        # your Vercel address, e.g. https://science-law.vercel.app
+      - key: CORS_ORIGINS        # site origin, e.g. https://digvijay165.github.io (no path)
         sync: false
       - key: LOAD_DEMO_DATA
         value: "true"
