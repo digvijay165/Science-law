@@ -21,6 +21,13 @@ func TestIsPostgresURL(t *testing.T) {
 	}
 }
 
+func TestOpenRejectsOtherURLs(t *testing.T) {
+	_, err := Open("https://console.neon.tech/app/projects/x?secret=1")
+	if err == nil || !strings.Contains(err.Error(), "postgresql://") || strings.Contains(err.Error(), "secret") {
+		t.Fatalf("want a clear error that does not echo the value, got %v", err)
+	}
+}
+
 func TestForPostgres(t *testing.T) {
 	got := ForPostgres("a DATETIME NOT NULL, b DATETIME, c BLOB NOT NULL, updated_datetime_note TEXT, blobby TEXT")
 	want := "a TIMESTAMPTZ NOT NULL, b TIMESTAMPTZ, c BYTEA NOT NULL, updated_datetime_note TEXT, blobby TEXT"

@@ -50,6 +50,10 @@ func Open(target string) (*gorm.DB, error) {
 	if IsPostgresURL(target) {
 		return openPostgres(target)
 	}
+	if strings.Contains(target, "://") {
+		// e.g. a web page address pasted into DATABASE_URL. Do not echo it: it may hold a password.
+		return nil, errors.New("DATABASE_URL must start with postgresql:// (copy the connection string from your database provider)")
+	}
 	return openSQLite(target)
 }
 
