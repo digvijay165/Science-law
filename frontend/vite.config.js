@@ -7,6 +7,8 @@ import tailwindcss from '@tailwindcss/vite'
 const backend = process.env.VITE_BACKEND_URL || 'http://127.0.0.1:9000'
 
 export default defineConfig({
+  // Sub-path the site is served from. GitHub Pages project sites use '/<repo>/'.
+  base: process.env.VITE_BASE || '/',
   plugins: [react(), tailwindcss()],
   server: {
     host: '127.0.0.1',

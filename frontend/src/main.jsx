@@ -9,7 +9,8 @@ import { CapabilitiesProvider } from './context/CapabilitiesContext.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter>
+    {/* BASE_URL is '/' normally and '/Science-law/' on GitHub Pages (see VITE_BASE). */}
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/+$/, '') || '/'}>
       <LangProvider>
         <AuthProvider>
           <CapabilitiesProvider>
