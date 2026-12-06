@@ -45,7 +45,7 @@ type content struct {
 
 func main() {
 	loadEnv(".env")
-	path := env("DB_PATH", "./data/legalease.db")
+	path := env("DATABASE_URL", env("DB_PATH", "./data/legalease.db"))
 	gdb, err := db.Open(path)
 	must(err)
 	must(db.Migrate(gdb))

@@ -13,6 +13,7 @@ import (
 	"legalease/backend/internal/ai"
 	"legalease/backend/internal/audit"
 	"legalease/backend/internal/config"
+	dbpkg "legalease/backend/internal/db"
 	"legalease/backend/internal/middleware"
 	"legalease/backend/internal/models"
 	"legalease/backend/internal/modules/admin"
@@ -54,6 +55,10 @@ func New(cfg *config.Config, db *gorm.DB, log *slog.Logger, opt Options) (*App, 
 	store, err := storage.New(cfg.StorageDir, cfg.MasterKey)
 	if err != nil {
 		return nil, err
+	}
+	if dbpkg.IsPostgres(db) {
+		// Hosted: the server's disk is temporary, so encrypted files live in the database too.
+		store.UseDatabase(db)
 	}
 	if opt.OCR == nil {
 		opt.OCR = ocr.New(cfg.TesseractPath, cfg.OCRLangs, cfg.PdftoppmPath)

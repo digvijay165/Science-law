@@ -1,8 +1,9 @@
-// Package storage keeps uploaded documents on local disk, encrypted with AES-256-GCM.
+// Package storage keeps uploaded documents encrypted with AES-256-GCM, on local disk by default
+// or in the database's stored_objects table after UseDatabase (hosted servers have temporary disks).
 //
 // Envelope encryption: every file gets its own random 256-bit data key. The data key is
 // encrypted ("wrapped") with the MASTER_KEY from the environment and stored in the database;
-// the file on disk is only ciphertext. Deleting the database row destroys the wrapped key,
+// the stored file is only ciphertext. Deleting the database row destroys the wrapped key,
 // so a leftover file can no longer be decrypted.
 //
 // Limitation (prototype): anyone holding both MASTER_KEY and the database can decrypt files.
@@ -20,12 +21,16 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"time"
+
+	"gorm.io/gorm"
 )
 
 type Store struct {
 	objectsDir    string
 	quarantineDir string
 	masterKey     []byte
+	db            *gorm.DB // when set, ciphertext goes to stored_objects instead of objectsDir
 }
 
 var keyPattern = regexp.MustCompile(`^[a-f0-9]{48}$`)
@@ -44,6 +49,13 @@ func New(dir string, masterKey []byte) (*Store, error) {
 	}
 	return s, nil
 }
+
+// UseDatabase stores encrypted objects in the stored_objects table instead of on disk.
+// Quarantine (uploads waiting for a scan) stays on local disk; those files are short-lived.
+func (s *Store) UseDatabase(db *gorm.DB) { s.db = db }
+
+// InDatabase reports whether objects are kept in the database.
+func (s *Store) InDatabase() bool { return s.db != nil }
 
 // NewKey returns a random, unguessable storage key (also the on-disk filename, no extension).
 func NewKey() string {
@@ -87,6 +99,13 @@ func (s *Store) SealAndStore(key string, plaintext []byte) (wrappedKey []byte, e
 	if err != nil {
 		return nil, err
 	}
+	if s.db != nil {
+		if err := s.db.Exec(`INSERT INTO stored_objects(object_key, data, created_at) VALUES (?, ?, ?)`,
+			key, ct, time.Now().UTC()).Error; err != nil {
+			return nil, err
+		}
+		return wrappedKey, nil
+	}
 	tmp := path + ".tmp"
 	if err := os.WriteFile(tmp, ct, 0o600); err != nil {
 		return nil, err
@@ -108,11 +127,25 @@ func (s *Store) Open(key string, wrappedKey []byte) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("unwrap key: %w", err)
 	}
-	ct, err := os.ReadFile(path)
+	ct, err := s.read(key, path)
 	if err != nil {
 		return nil, err
 	}
 	return open(dataKey, ct, []byte(key))
+}
+
+func (s *Store) read(key, path string) ([]byte, error) {
+	if s.db == nil {
+		return os.ReadFile(path)
+	}
+	var rows []struct{ Data []byte }
+	if err := s.db.Raw(`SELECT data FROM stored_objects WHERE object_key = ?`, key).Scan(&rows).Error; err != nil {
+		return nil, err
+	}
+	if len(rows) == 0 {
+		return nil, os.ErrNotExist
+	}
+	return rows[0].Data, nil
 }
 
 // EncryptSmall / DecryptSmall protect short fields (e.g. OCR text) stored in the database.
@@ -129,6 +162,9 @@ func (s *Store) Delete(key string) error {
 	path, err := s.objectPath(key)
 	if err != nil {
 		return err
+	}
+	if s.db != nil {
+		return s.db.Exec(`DELETE FROM stored_objects WHERE object_key = ?`, key).Error
 	}
 	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err

@@ -1,13 +1,10 @@
-# Render Blueprint for the LegalEase AI backend – FREE DEMO MODE.
+# Render Blueprint for the LegalEase AI backend (free plan).
 # Render dashboard → New → Blueprint → pick this GitHub repo. Render reads this file.
 #
-# The free plan has no persistent disk: the database and every uploaded file are wiped
-# whenever the service restarts, redeploys or wakes from sleep (after 15 minutes idle).
-# Each start re-creates the content, the admin account and the synthetic demo data.
-# Use it for the exhibition demo only – never for real people's documents.
-#
-# For permanent storage switch to:  plan: starter  and add
-#   disk: { name: legalease-data, mountPath: /app/data, sizeGB: 1 }
+# The free plan has no persistent disk. Keep the data in a hosted PostgreSQL database
+# (e.g. Neon's free plan) by setting DATABASE_URL: accounts, records and the encrypted
+# uploaded files then survive restarts. Without DATABASE_URL the app falls back to a
+# SQLite file on the temporary disk, which is wiped on every restart, redeploy or wake-up.
 services:
   - type: web
     name: legalease-api
@@ -27,6 +24,8 @@ services:
       - key: MASTER_KEY
         generateValue: true
       # You fill these in when Render asks (sync: false = not stored in this file).
+      - key: DATABASE_URL        # postgres://... from Neon (contains a password; never commit it)
+        sync: false
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD

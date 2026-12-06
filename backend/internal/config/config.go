@@ -13,8 +13,10 @@ import (
 )
 
 type Config struct {
-	Env        string // development | production
-	Addr       string // e.g. 127.0.0.1:9000
+	Env  string // development | production
+	Addr string // e.g. 127.0.0.1:9000
+	// DBPath is DATABASE_URL (postgres://...) when set, else the SQLite file DB_PATH.
+	// A URL holds the database password: never log it.
 	DBPath     string
 	StorageDir string
 
@@ -79,7 +81,7 @@ func Load() (*Config, error) {
 	c := &Config{
 		Env:             getenv("APP_ENV", "development"),
 		Addr:            getenv("HTTP_ADDR", "127.0.0.1:9000"),
-		DBPath:          getenv("DB_PATH", "./data/legalease.db"),
+		DBPath:          getenv("DATABASE_URL", getenv("DB_PATH", "./data/legalease.db")),
 		StorageDir:      getenv("STORAGE_DIR", "./data/storage"),
 		BackupDir:       getenv("BACKUP_DIR", "./data/backups"),
 		TesseractPath:   getenv("TESSERACT_PATH", ""),

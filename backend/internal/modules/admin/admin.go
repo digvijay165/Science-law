@@ -271,9 +271,18 @@ func (h *Handler) setActive(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
+var errBackupHosted = httpx.NewError(http.StatusConflict, "backup_hosted",
+	"This server uses a hosted PostgreSQL database. Use your database provider's backups (for example Neon's restore history) instead.",
+	"यह सर्वर ऑनलाइन PostgreSQL डेटाबेस इस्तेमाल करता है। इसकी जगह अपने डेटाबेस प्रदाता के बैकअप (जैसे Neon का restore history) इस्तेमाल करें।")
+
 // backup writes a consistent SQLite snapshot (VACUUM INTO) plus a copy of the encrypted
 // objects folder into BACKUP_DIR/<timestamp>/. Files stay encrypted; keep MASTER_KEY separately.
 func (h *Handler) backup(c *gin.Context) {
+	if h.Store.InDatabase() {
+		// VACUUM INTO is SQLite-only. Hosted PostgreSQL providers keep their own backups.
+		httpx.Fail(c, errBackupHosted)
+		return
+	}
 	dir, err := Backup(h.DB, h.Store.ObjectsDir(), h.BackupDir)
 	if err != nil {
 		httpx.Fail(c, err)
